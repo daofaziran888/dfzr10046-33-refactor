@@ -81,5 +81,29 @@ npm run dev
 - 列表接口统一返回 `{ items, total, page, size }`，动作接口统一返回 `{ ok, message }`。
 - 状态流转只允许在 `app/services` 里改，路由层不做业务判断。
 
+### 资源读取边界（投影）
+
+详情、列表和 CSV 共用 `backend/app/services/projection.py` 里的 `FieldProjection`：
+
+- `public_fields`（各服务的 `LIST_FIELDS`）供列表、CSV 与跨模块读取使用；
+- `reserved_fields` 只在详情/动作返回里保留（如「合并至」「冲突原因」「偏差率」，
+  发布记录采纳快照时记下的「快照编号」「引用批次」），不进 CSV；
+- CSV 列固定 `id + 公开字段 + status`，旧调用字段与状态不变；
+- 详情读仓库副本，已保存的空串保留为 `""`，未保存字段不补空串；
+- 跨模块读取只取目标资源的公开投影，且只写本模块，不触碰另一模块的同号条目。
+
+一轮读取的并发边界：
+
+- `GET /api/{module}/export` 在请求进入时冻结投影，响应头返回
+  `X-Projection-Token` / `X-Resource-Version`；
+- `GET /api/{module}/{id}?projection=<token>` 取同一轮详情，保证详情与文件逐字段一致；
+  token 失效时返回 409 请重新获取；
+- 不带 token 的详情/列表会带上当前 `X-Resource-Version`，前端发现与列表或导出轮次
+  不一致时提示重新获取，不把新旧值拼在一起。
+
+维度发布确认采用走 `POST /api/dim_publish/adopt`：只认快照冻结结果里的编号、日期和
+引用批次；同一快照已有有效发布时拒绝静默替换。旧入口 `POST /api/dim_publish`
+与 `DimPublishService.publish_version(...)` 的签名、返回字段和错误消息保持不变。
+
 领域：数据工程
 子方向：数仓与数据湖

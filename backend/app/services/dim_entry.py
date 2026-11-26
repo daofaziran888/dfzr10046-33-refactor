@@ -11,6 +11,7 @@ class DimEntryService(BaseModuleService):
     MODULE = "dim_entry"
     ENTITY = "维度条目"
     LIST_FIELDS = ["维度编号", "维度名称", "业务主键", "自然键来源", "维度类型", "所属主题域", "生效标记", "登记时间"]
+    RESERVED_FIELDS = ["合并至"]
     REQUIRED_FIELDS = ["维度编号", "维度名称", "业务主键"]
     STATUS_ORDER = ["待注册", "已注册", "已合并", "已废弃"]
     ACTION_RULES = {"确认注册": "已注册", "合并维度": "已合并", "废弃维度": "已废弃"}

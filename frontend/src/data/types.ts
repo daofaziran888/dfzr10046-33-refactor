@@ -25,11 +25,19 @@ export type PageResult = {
   total: number
   page: number
   size: number
+  /** 读取时点的模块版本号（来自响应头），用于打开详情时校验有没有被别的标签页改过。 */
+  version?: string
 }
 
 export type ActionResult = {
   ok: boolean
   message: string
+}
+
+/** 详情读取结果：`version` 是读取时点的模块版本，用于和导出文件对齐。 */
+export type DetailResult = {
+  entry: EntryRow
+  version: string
 }
 
 export type OverviewResult = {
